@@ -1,0 +1,18 @@
+# Étape 4 : configuration statique du routage, avant Eureka.
+# Lancement : mvn spring-boot:run -Dspring-boot.run.profiles=static
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: r1
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/customers/**
+        - id: r2
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/products/**
+        - id: r3
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/bills/**,/api/fullBill/**

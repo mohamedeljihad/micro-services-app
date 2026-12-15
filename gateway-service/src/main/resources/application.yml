@@ -1,0 +1,48 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: gateway-service
+  config:
+    import: optional:configserver:${CONFIG_SERVICE_URL:http://localhost:9999}
+  cloud:
+    gateway:
+      # Routes nommées, résolues par Eureka (lb://NOM-DU-SERVICE) : utilisées par le front Angular
+      routes:
+        - id: customers
+          uri: lb://CUSTOMER-SERVICE
+          predicates:
+            - Path=/api/customers/**
+        - id: products
+          uri: lb://INVENTORY-SERVICE
+          predicates:
+            - Path=/api/products/**
+        - id: bills
+          uri: lb://BILLING-SERVICE
+          predicates:
+            - Path=/api/bills/**,/api/fullBill/**
+        - id: agent
+          uri: lb://AGENT-SERVICE
+          predicates:
+            - Path=/chat/**
+      # Autorise le front Angular (localhost:4200)
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:4200"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${DISCOVERY_SERVICE_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
