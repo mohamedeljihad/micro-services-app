@@ -202,14 +202,46 @@ curl localhost:8081/testConfig2                           # configuration centra
 
 ## Captures
 
-À ajouter dans `captures/` après exécution :
+Captures prises en lançant réellement les 7 services et le front (Java 21, `mvn package`, puis `java -jar`, dans l'ordre ci-dessus).
 
-- [ ] Tableau de bord Eureka avec les services enregistrés
-- [ ] Gateway : routes statiques et dynamiques
-- [ ] Facture complète `/api/fullBill/1`
-- [ ] Config : `/testConfig2` avant et après `/actuator/refresh`
-- [ ] Agent : une question en REST, sur Telegram et sur Discord
-- [ ] Front Angular : clients, facture, assistant
+**Eureka** : les 6 services sont enregistrés.
+![Eureka](captures/01-eureka.png)
+
+**Gateway, route dynamique nommée** : `GET :8888/api/customers` (`lb://CUSTOMER-SERVICE`).
+![Gateway](captures/02-gateway-customers.png)
+
+**Gateway, profil `static`** : `GET /api/products` routé vers `http://localhost:8082` (instance lancée sur le port 8889 pour la démonstration).
+![Route statique](captures/02b-route-statique.png)
+
+**Route générée par `DiscoveryClientRouteDefinitionLocator`** : `/customer-service/api/customers`.
+![Route dynamique](captures/03-route-dynamique.png)
+
+**Facture complète** `/api/fullBill/1` : le client et les produits sont récupérés par OpenFeign.
+![Facture](captures/04-fullbill.png)
+
+**Config Server** : `/customer-service/default`, lu dans `config-repo` sur GitHub.
+![Config](captures/05-config-server.png)
+
+**Rechargement à chaud** : commit dans `config-repo`, `POST /actuator/refresh`, puis les nouvelles valeurs sans redémarrage.
+![Refresh](captures/06-config-refresh.png)
+
+**Agent** : au démarrage, agent-service se connecte en MCP aux trois serveurs (customer, inventory, billing).
+![MCP](captures/07-agent-mcp.png)
+
+**Front Angular** : clients, factures d'un client, détail d'une facture, produits.
+![Clients](captures/08-angular-clients.png)
+![Factures](captures/09-angular-factures.png)
+![Détail](captures/10-angular-facture-detail.png)
+![Produits](captures/11-angular-produits.png)
+
+### À compléter : conversations avec l'agent IA
+
+Ces captures demandent une clé OpenAI et des jetons de bots, qui ne sont pas dans le dépôt :
+
+- [ ] Agent : une question en REST (`/chat`)
+- [ ] Agent sur Telegram
+- [ ] Agent sur Discord
+- [ ] Front Angular : page Assistant IA
 
 ## Conclusion
 
